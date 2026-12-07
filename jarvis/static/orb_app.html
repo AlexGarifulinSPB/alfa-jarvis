@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Альфа · Джарвис — Голосовой Оркестратор</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elev: rgba(15, 23, 42, 0.78);
+      --border: rgba(99, 140, 255, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --gold: #eab308;
+      --ok: #10b981;
+      --danger: #ef4444;
+    }
+    [data-theme="light"] {
+      --bg: #f8f7f4;
+      --bg-elev: rgba(255, 255, 255, 0.9);
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --gold: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 18%, rgba(37, 99, 235, 0.16), transparent 55%), var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      flex-direction: column;
+    }
+    .shell {
+      width: min(96vw, 1840px);
+      margin: 0 auto;
+      padding: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+    @media (min-width: 1024px) {
+      .shell { grid-template-columns: 1.15fr 0.85fr; align-items: stretch; }
+    }
+    .topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      backdrop-filter: blur(16px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 12px currentColor; }
+    .dot.live { background: var(--ok); color: var(--ok); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button.primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      border-color: rgba(147, 197, 253, 0.35);
+      padding: 12px 22px;
+      font-size: 15px;
+    }
+    button.primary.active {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+    }
+    button.pill-on {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .orb-panel, .feed-panel {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      backdrop-filter: blur(16px);
+    }
+    .orb-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 0;
+      flex: 1;
+    }
+    canvas#orb { width: min(68vw, 300px); height: min(68vw, 300px); cursor: pointer; }
+    .state-caption {
+      margin-top: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .live-reply {
+      margin-top: 12px;
+      font-size: 15px;
+      line-height: 1.5;
+      text-align: center;
+      max-width: 620px;
+      min-height: 46px;
+      color: var(--text);
+    }
+    .composer {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .composer input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .card-list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: 68dvh; }
+    .card {
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .card:hover { border-color: var(--accent); }
+    .card-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    .card-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+    .card-sum { font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .auth-modal {
+      position: fixed; inset: 0; background: rgba(7, 11, 20, 0.88);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+    }
+    .auth-modal.open { display: flex; }
+    .auth-box {
+      width: min(92vw, 420px); background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .auth-box input { padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 15px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span id="connDot" class="dot"></span>
+        <span>Альфа · Джарвис</span>
+        <span id="tzBadge" style="font-size:13px;color:var(--muted);font-weight:500;"></span>
+      </div>
+      <div class="controls">
+        <button id="driveBtn" type="button">🚗 В дороге: Выкл</button>
+        <button id="themeBtn" type="button">Тема</button>
+        <button id="refreshBtn" type="button">Обновить пульс</button>
+      </div>
+    </header>
+
+    <section class="orb-panel">
+      <div class="orb-stage">
+        <canvas id="orb" width="360" height="360" title="Нажми для старта или перебивания"></canvas>
+        <div id="stateCaption" class="state-caption">Нажми «Выйти в эфир» — дуплекс без VPN готов</div>
+        <div id="liveReply" class="live-reply">Готов доложить по активным сессиям ИИ, важной почте и пульсу компании.</div>
+        <div style="margin-top:14px;">
+          <button id="micBtn" class="primary" type="button">🎙 Выйти в живой эфир</button>
+        </div>
+      </div>
+      <form id="textForm" class="composer">
+        <input id="textInput" type="text" placeholder="Или напиши команду Джарвису текстом..." autocomplete="off" />
+        <button type="submit">Отправить</button>
+      </form>
+    </section>
+
+    <aside class="feed-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong style="font-size:15px;">Ждут твоего решения и внимания</strong>
+        <span id="sessionCount" style="font-size:13px;color:var(--muted);">0</span>
+      </div>
+      <div id="cardList" class="card-list"></div>
+    </aside>
+  </div>
+
+  <div id="authModal" class="auth-modal">
+    <form id="authForm" class="auth-box">
+      <strong style="font-size:17px;">Привязка личного устройства</strong>
+      <div style="font-size:13px;color:var(--muted);">Введи личный ключ доступа один раз — iPhone / Android запомнит защищённую сессию без VPN.</div>
+      <input id="secretInput" type="password" placeholder="Ключ владельца..." required />
+      <button class="primary" type="submit">Войти в эфир</button>
+      <div id="authErr" style="color:var(--danger);font-size:13px;"></div>
+    </form>
+  </div>
+
+  <script>
+    const ownerTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Moscow";
+    document.getElementById("tzBadge").textContent = ownerTz;
+    const params = new URLSearchParams(location.search);
+    const initialCard = params.get("card") || "";
+    let ws = null, audioCtx = null, micStream = null, processor = null, silentGain = null, wakeLock = null;
+    let nextPlayTime = 0, activeSources = [], currentTtsRate = 24000;
+    let orbEnergy = 0.08, orbMode = "idle", drivingMode = false;
+
+    async function bootstrapAuth() {
+      const magic = params.get("magic");
+      if (magic) {
+        const r = await fetch("/api/auth/exchange", {
+          method: "POST",
+          headers: {"Content-Type": "application/json", "X-Owner-TZ": ownerTz},
+          body: JSON.stringify({magic})
+        });
+        if (r.ok) {
+          params.delete("magic");
+          const clean = location.pathname + (params.toString() ? "?" + params.toString() : "");
+          history.replaceState({}, "", clean);
+        }
+      }
+      await loadBrief();
+    }
+
+    async function loadBrief() {
+      const r = await fetch("/api/brief", {headers: {"X-Owner-TZ": ownerTz}});
+      if (r.status === 401 || r.status === 503) {
+        document.getElementById("authModal").classList.add("open");
+        return;
+      }
+      document.getElementById("authModal").classList.remove("open");
+      const data = await r.json();
+      drivingMode = !!data.driving_mode;
+      renderDriveBtn();
+      renderCards(data.brief || {});
+    }
+
+    function renderDriveBtn() {
+      const b = document.getElementById("driveBtn");
+      b.textContent = drivingMode ? "🚗 В дороге: Вкл" : "🚗 В дороге: Выкл";
+      b.classList.toggle("pill-on", drivingMode);
+    }
+
+    // Строгая защита от Stored/DOM XSS: рендер строго через createElement + textContent!
+    function renderCards(brief) {
+      const list = document.getElementById("cardList");
+      list.replaceChildren();
+      const sessions = brief.ai_sessions || [];
+      const mails = brief.important_emails || [];
+      document.getElementById("sessionCount").textContent = `${sessions.length} сессий · ${mails.length} писем`;
+
+      for (const s of sessions) {
+        const card = document.createElement("div");
+        card.className = "card";
+        const head = document.createElement("div");
+        head.className = "card-head";
+        const left = document.createElement("span");
+        left.textContent = `${s.provider || "ИИ"} · ${s.project || ""}`;
+        const right = document.createElement("span");
+        right.textContent = s.kind === "waiting_for_answer" ? "⏳ Ждёт решения" : "🔧 В работе";
+        head.append(left, right);
+
+        const title = document.createElement("div");
+        title.className = "card-title";
+        title.textContent = s.title || "";
+
+        const sum = document.createElement("div");
+        sum.className = "card-sum";
+        sum.textContent = s.summary || "";
+
+        card.append(head, title, sum);
+        card.addEventListener("click", () => {
+          sendTextPrompt(`Доложи коротко по сессии ${s.id} (${s.title || ""}) и скажи какое решение нужно`);
+        });
+        list.appendChild(card);
+      }
+
+      for (const m of mails) {
+        const card = document.createElement("div");
+        card.className = "card";
+        const head = document.createElement("div");
+        head.className = "card-head";
+        const left = document.createElement("span");
+        left.textContent = `Важная почта · ${m.sender || ""}`;
+        const right = document.createElement("span");
+        right.textContent = "✉️";
+        head.append(left, right);
+
+        const title = document.createElement("div");
+        title.className = "card-title";
+        title.textContent = m.subject || "Без темы";
+
+        card.append(head, title);
+        card.addEventListener("click", () => {
+          sendTextPrompt(`Зачитай кратко письмо ${m.id} и предложи что ответить`);
+        });
+        list.appendChild(card);
+      }
+
+      if (!sessions.length && !mails.length) {
+        const empty = document.createElement("div");
+        empty.className = "card";
+        const sum = document.createElement("div");
+        sum.className = "card-sum";
+        sum.textContent = "Все сессии закрыты, срочных вопросов нет.";
+        empty.appendChild(sum);
+        list.appendChild(empty);
+      }
+    }
+
+    function downsampleTo16k(float32Buf, inRate) {
+      if (inRate === 16000) {
+        const out = new Int16Array(float32Buf.length);
+        for (let i = 0; i < float32Buf.length; i++) {
+          const s = Math.max(-1, Math.min(1, float32Buf[i]));
+          out[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+        }
+        return out;
+      }
+      const ratio = inRate / 16000;
+      const outLen = Math.round(float32Buf.length / ratio);
+      const out = new Int16Array(outLen);
+      let offsetResult = 0;
+      let offsetBuffer = 0;
+      while (offsetResult < outLen) {
+        const nextOffsetBuffer = Math.min(float32Buf.length, Math.round((offsetResult + 1) * ratio));
+        let accum = 0, count = 0;
+        for (let i = offsetBuffer; i < nextOffsetBuffer; i++) {
+          accum += float32Buf[i];
+          count++;
+        }
+        const s = Math.max(-1, Math.min(1, count ? accum / count : 0));
+        out[offsetResult] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+        offsetResult++;
+        offsetBuffer = nextOffsetBuffer;
+      }
+      return out;
+    }
+
+    function flushPlayback() {
+      for (const src of activeSources) { try { src.stop(); } catch (_) {} }
+      activeSources = [];
+      if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+      if (audioCtx) nextPlayTime = audioCtx.currentTime;
+    }
+
+    function playPcmChunk(arrayBuf) {
+      if (!audioCtx) return;
+      const evenLen = arrayBuf.byteLength & ~1;
+      if (evenLen < 2) return;
+      const int16 = new Int16Array(arrayBuf.slice(0, evenLen));
+      const float32 = new Float32Array(int16.length);
+      let sum = 0;
+      for (let i = 0; i < int16.length; i++) {
+        const v = int16[i] / 32768;
+        float32[i] = v;
+        sum += v * v;
+      }
+      orbEnergy = Math.min(1, Math.sqrt(sum / int16.length) * 4.2 + 0.15);
+      orbMode = "speaking";
+      const buf = audioCtx.createBuffer(1, float32.length, currentTtsRate);
+      buf.getChannelData(0).set(float32);
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(audioCtx.destination);
+      const startAt = Math.max(audioCtx.currentTime + 0.015, nextPlayTime);
+      src.start(startAt);
+      nextPlayTime = startAt + buf.duration;
+      activeSources.push(src);
+      src.onended = () => { activeSources = activeSources.filter(x => x !== src); if (!activeSources.length) orbMode = "listening"; };
+    }
+
+    async function toggleLiveVoice() {
+      if (ws) { stopLiveVoice(); return; }
+      // Открываем AudioContext на нативной частоте устройства (48kHz / 44.1kHz для совместимости с iOS Safari & AirPods/CarPlay)
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      await audioCtx.resume();
+      micStream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}});
+      try { if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); } catch (_) {}
+
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(`${proto}//${location.host}/ws/voice?tz=${encodeURIComponent(ownerTz)}&card=${encodeURIComponent(initialCard)}`);
+      ws.binaryType = "arraybuffer";
+
+      ws.onopen = () => {
+        document.getElementById("connDot").classList.add("live");
+        const btn = document.getElementById("micBtn");
+        btn.textContent = "⏹ Завершить эфир";
+        btn.classList.add("active");
+        document.getElementById("stateCaption").textContent = "Живой дуплекс активен — говори в любой момент (можно перебивать)";
+        orbMode = "listening";
+
+        const source = audioCtx.createMediaStreamSource(micStream);
+        processor = audioCtx.createScriptProcessor(2048, 1, 1);
+        silentGain = audioCtx.createGain();
+        silentGain.gain.value = 0;
+        processor.onaudioprocess = (e) => {
+          if (!ws || ws.readyState !== WebSocket.OPEN) return;
+          const input = e.inputBuffer.getChannelData(0);
+          let sq = 0;
+          for (let i = 0; i < input.length; i++) sq += input[i] * input[i];
+          const rms = Math.sqrt(sq / input.length);
+          if (orbMode === "listening") orbEnergy = Math.min(0.85, rms * 5.0 + 0.08);
+          const pcm16k = downsampleTo16k(input, audioCtx.sampleRate);
+          ws.send(pcm16k.buffer);
+        };
+        source.connect(processor);
+        processor.connect(silentGain);
+        silentGain.connect(audioCtx.destination);
+      };
+
+      ws.onmessage = (ev) => {
+        if (ev.data instanceof ArrayBuffer) { playPcmChunk(ev.data); return; }
+        const msg = JSON.parse(ev.data);
+        if (msg.type === "barge_in_stop") {
+          flushPlayback();
+          document.getElementById("stateCaption").textContent = "Слушаю тебя...";
+        } else if (msg.type === "user_transcript") {
+          document.getElementById("stateCaption").textContent = `Ты: «${msg.text}»`;
+        } else if (msg.type === "assistant_text") {
+          if (msg.sample_rate) currentTtsRate = msg.sample_rate;
+          document.getElementById("liveReply").textContent = msg.text;
+          document.getElementById("stateCaption").textContent = "Джарвис говорит (начни говорить, чтобы перебить)";
+          if (!msg.tts_enabled && "speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(msg.text);
+            u.lang = "ru-RU"; u.rate = 1.06;
+            window.speechSynthesis.speak(u);
+          }
+        } else if (msg.type === "brief_refresh") {
+          loadBrief();
+        }
+      };
+
+      ws.onclose = () => stopLiveVoice();
+    }
+
+    function stopLiveVoice() {
+      flushPlayback();
+      if (processor) { try { processor.disconnect(); } catch (_) {} processor = null; }
+      if (silentGain) { try { silentGain.disconnect(); } catch (_) {} silentGain = null; }
+      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      if (ws) { try { ws.close(); } catch (_) {} ws = null; }
+      if (wakeLock) { try { wakeLock.release(); } catch (_) {} wakeLock = null; }
+      document.getElementById("connDot").classList.remove("live");
+      const btn = document.getElementById("micBtn");
+      btn.textContent = "🎙 Выйти в живой эфир";
+      btn.classList.remove("active");
+      document.getElementById("stateCaption").textContent = "Эфир на паузе";
+      orbMode = "idle"; orbEnergy = 0.08;
+    }
+
+    async function sendTextPrompt(text) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        flushPlayback();
+        ws.send(JSON.stringify({type: "text_turn", text}));
+      } else {
+        await toggleLiveVoice();
+        setTimeout(() => { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({type: "text_turn", text})); }, 450);
+      }
+    }
+
+    document.getElementById("micBtn").onclick = toggleLiveVoice;
+    document.getElementById("orb").onclick = toggleLiveVoice;
+    document.getElementById("refreshBtn").onclick = loadBrief;
+    document.getElementById("themeBtn").onclick = () => {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    };
+    document.getElementById("driveBtn").onclick = async () => {
+      drivingMode = !drivingMode;
+      renderDriveBtn();
+      await fetch("/api/prefs", {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "X-Owner-TZ": ownerTz},
+        body: JSON.stringify({driving_mode: drivingMode, owner_tz: ownerTz})
+      });
+    };
+    document.getElementById("textForm").onsubmit = (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("textInput");
+      if (!inp.value.trim()) return;
+      sendTextPrompt(inp.value.trim());
+      inp.value = "";
+    };
+    document.getElementById("authForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const secret = document.getElementById("secretInput").value;
+      const r = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "X-Owner-TZ": ownerTz},
+        body: JSON.stringify({secret})
+      });
+      if (r.ok) { document.getElementById("secretInput").value = ""; await loadBrief(); }
+      else { document.getElementById("authErr").textContent = "Неверный ключ доступа"; }
+    };
+
+    const canvas = document.getElementById("orb"), ctx = canvas.getContext("2d");
+    const pts = Array.from({length: 140}, (_, i) => ({
+      phi: Math.acos(1 - 2 * (i + 0.5) / 140),
+      theta: Math.PI * (1 + Math.sqrt(5)) * i
+    }));
+    let t = 0;
+    function drawOrb() {
+      t += 0.018 + orbEnergy * 0.05;
+      orbEnergy = Math.max(0.08, orbEnergy * 0.94);
+      ctx.clearRect(0, 0, 360, 360);
+      const rBase = 98 + orbEnergy * 34;
+      const hue = orbMode === "speaking" ? "59, 130, 246" : (orbMode === "listening" ? "16, 185, 129" : "100, 116, 139");
+      const grad = ctx.createRadialGradient(180, 180, 12, 180, 180, rBase * 1.35);
+      grad.addColorStop(0, `rgba(${hue}, 0.34)`);
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(180, 180, rBase * 1.35, 0, Math.PI * 2); ctx.fill();
+
+      for (const p of pts) {
+        const a = p.theta + t;
+        const wobble = 1 + Math.sin(p.phi * 5 + t * 2.4) * orbEnergy * 0.22;
+        const x3 = Math.sin(p.phi) * Math.cos(a) * rBase * wobble;
+        const y3 = Math.cos(p.phi) * rBase * wobble;
+        const z3 = Math.sin(p.phi) * Math.sin(a) * rBase * wobble;
+        const scale = 280 / (280 + z3);
+        const x2 = 180 + x3 * scale, y2 = 180 + y3 * scale;
+        const alpha = Math.max(0.15, (z3 + rBase) / (2 * rBase));
+        ctx.fillStyle = `rgba(${hue}, ${alpha.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(x2, y2, 2.2 * scale, 0, Math.PI * 2); ctx.fill();
+      }
+      requestAnimationFrame(drawOrb);
+    }
+    drawOrb();
+    bootstrapAuth();
+  </script>
+</body>
+</html>

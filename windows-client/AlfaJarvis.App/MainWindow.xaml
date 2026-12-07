@@ -1,0 +1,278 @@
+<Window x:Class="AlfaJarvis.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Альфа · Джарвис"
+        Width="480"
+        Height="112"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        Topmost="True"
+        ShowInTaskbar="True"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        Typography.NumeralAlignment="Tabular">
+
+    <Border x:Name="RootFrame"
+            Margin="8"
+            CornerRadius="24"
+            Background="{StaticResource ObsidianSurfaceBrush}"
+            BorderBrush="{StaticResource GlassBorderBrush}"
+            BorderThickness="1.2"
+            MouseLeftButtonDown="RootFrame_MouseLeftButtonDown">
+        <Border.Effect>
+            <DropShadowEffect Color="#000000" BlurRadius="18" ShadowDepth="4" Opacity="0.55" />
+        </Border.Effect>
+
+        <Grid Margin="14,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Верхняя капсула (всегда видна и в компактном режиме, и в раскрытом пульте) -->
+            <Grid Grid.Row="0" VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="72" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Живая реактивная сфера Джарвиса -->
+                <Grid Grid.Column="0"
+                      Width="64"
+                      Height="64"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Center"
+                      Cursor="Hand"
+                      ToolTip="Нажми для старта или паузы живого эфира (клавиша Scroll Lock или Pause)"
+                      MouseLeftButtonDown="OrbContainer_MouseLeftButtonDown"
+                      MouseLeftButtonUp="OrbContainer_MouseLeftButtonUp">
+                    <Ellipse x:Name="OrbOuterHalo"
+                             Width="62"
+                             Height="62"
+                             Fill="#2638BDF8"
+                             RenderTransformOrigin="0.5,0.5">
+                        <Ellipse.RenderTransform>
+                            <ScaleTransform x:Name="OrbHaloScale" ScaleX="1.0" ScaleY="1.0" />
+                        </Ellipse.RenderTransform>
+                    </Ellipse>
+
+                    <Ellipse x:Name="OrbRing"
+                             Width="52"
+                             Height="52"
+                             Stroke="#8038BDF8"
+                             StrokeThickness="1.5"
+                             RenderTransformOrigin="0.5,0.5">
+                        <Ellipse.RenderTransform>
+                            <ScaleTransform x:Name="OrbRingScale" ScaleX="1.0" ScaleY="1.0" />
+                        </Ellipse.RenderTransform>
+                    </Ellipse>
+
+                    <Ellipse x:Name="OrbCore"
+                             Width="38"
+                             Height="38"
+                             RenderTransformOrigin="0.5,0.5">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush x:Name="OrbCoreBrush" GradientOrigin="0.35,0.35">
+                                <GradientStop x:Name="OrbStopInner" Color="#BAE6FD" Offset="0.0" />
+                                <GradientStop x:Name="OrbStopMid" Color="#0284C7" Offset="0.58" />
+                                <GradientStop x:Name="OrbStopOuter" Color="#082F49" Offset="1.0" />
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                        <Ellipse.RenderTransform>
+                            <ScaleTransform x:Name="OrbCoreScale" ScaleX="1.0" ScaleY="1.0" />
+                        </Ellipse.RenderTransform>
+                    </Ellipse>
+                </Grid>
+
+                <!-- Статус и живая реплика -->
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,0,10,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="LiveDot"
+                                 Width="8"
+                                 Height="8"
+                                 Fill="{StaticResource SapphireAccentBrush}"
+                                 Margin="0,0,7,0"
+                                 VerticalAlignment="Center" />
+                        <TextBlock Text="АЛЬФА · ДЖАРВИС"
+                                   Foreground="{StaticResource GoldExecutiveBrush}"
+                                   FontSize="13"
+                                   FontWeight="Bold"
+                                   VerticalAlignment="Center" />
+                        <Border x:Name="ModeBadge"
+                                Margin="8,0,0,0"
+                                Padding="7,2"
+                                CornerRadius="7"
+                                Background="#260284C7"
+                                BorderBrush="#4D38BDF8"
+                                BorderThickness="1">
+                            <TextBlock x:Name="ModeBadgeText"
+                                       Text="SCROLL LOCK"
+                                       Foreground="{StaticResource SapphireAccentBrush}"
+                                       FontSize="13"
+                                       FontWeight="SemiBold" />
+                        </Border>
+                    </StackPanel>
+
+                    <TextBlock x:Name="CapsuleSubtitleText"
+                               Margin="0,4,0,0"
+                               Text="Готов — нажми Scroll Lock (или Pause) одним касанием"
+                               Foreground="{StaticResource PrimaryTextBrush}"
+                               FontSize="13.5"
+                               TextTrimming="CharacterEllipsis"
+                               TextWrapping="Wrap"
+                               MaxHeight="38" />
+                </StackPanel>
+
+                <!-- Кнопки быстрого управления капсулой -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="VoiceToggleBtn"
+                            Style="{StaticResource PillActionButtonStyle}"
+                            Content="Эфир"
+                            Margin="0,0,5,0"
+                            ToolTip="Включить / остановить голосовой эфир (Scroll Lock / Pause)"
+                            Click="VoiceToggleBtn_Click" />
+                    <Button x:Name="MonitorJumpBtn"
+                            Style="{StaticResource PillActionButtonStyle}"
+                            Content="D4"
+                            Margin="0,0,5,0"
+                            ToolTip="Перенести между экраном D4 и основным монитором"
+                            Click="MonitorJumpBtn_Click" />
+                    <Button x:Name="ExpandToggleBtn"
+                            Style="{StaticResource PillActionButtonStyle}"
+                            Content="Пульт"
+                            Margin="0,0,5,0"
+                            ToolTip="Раскрыть или свернуть полный пульт управления"
+                            Click="ExpandToggleBtn_Click" />
+                    <Button Style="{StaticResource PillActionButtonStyle}"
+                            Content="—"
+                            ToolTip="Свернуть в системный трей Windows (Alt+J продолжает работать)"
+                            Click="HideToTrayBtn_Click" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Раскрывающийся командный пульт (Command Deck) -->
+            <Grid x:Name="DeckPanel" Grid.Row="1" Margin="0,12,0,0" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Живой диалог + режим В дороге -->
+                <Border Grid.Row="0"
+                        Background="{StaticResource CardSurfaceBrush}"
+                        BorderBrush="{StaticResource SubtleBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Padding="14,12">
+                    <StackPanel>
+                        <DockPanel LastChildFill="False" Margin="0,0,0,8">
+                            <TextBlock Text="Прямая связь с оркестратором"
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"
+                                       DockPanel.Dock="Left" />
+                            <Button Style="{StaticResource PillActionButtonStyle}"
+                                    Content="Обновить"
+                                    Margin="6,0,0,0"
+                                    DockPanel.Dock="Right"
+                                    Click="RefreshBriefBtn_Click" />
+                            <Button x:Name="DrivingModeBtn"
+                                    Style="{StaticResource PillActionButtonStyle}"
+                                    Content="В дороге: ВЫКЛ"
+                                    Margin="6,0,0,0"
+                                    DockPanel.Dock="Right"
+                                    Click="DrivingModeBtn_Click" />
+                            <Button x:Name="RebindHotkeyBtn"
+                                    Style="{StaticResource PillActionButtonStyle}"
+                                    Content="Клавиша: Scroll Lock"
+                                    ToolTip="Нажми, чтобы назначить любую другую удобную клавишу (Scroll Lock, Pause, Insert, F6–F12)"
+                                    DockPanel.Dock="Right"
+                                    Click="RebindHotkeyBtn_Click" />
+                        </DockPanel>
+
+                        <TextBlock x:Name="FullAssistantReplyText"
+                                   Text="Скажи «Джарвис, что сейчас ждёт моего решения?» или выбери любую карточку ниже."
+                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                   FontSize="14"
+                                   LineHeight="20"
+                                   TextWrapping="Wrap" />
+
+                        <TextBlock x:Name="LastUserTranscriptText"
+                                   Margin="0,6,0,0"
+                                   Text=""
+                                   Foreground="{StaticResource SapphireAccentBrush}"
+                                   FontSize="13"
+                                   TextWrapping="Wrap"
+                                   Visibility="Collapsed" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Строка быстрого письменного поручения -->
+                <Grid Grid.Row="1" Margin="0,10,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0"
+                            Background="#CC0B1324"
+                            BorderBrush="{StaticResource SubtleBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="10,7"
+                            Margin="0,0,8,0">
+                        <TextBox x:Name="QuickCommandInput"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Foreground="{StaticResource PrimaryTextBrush}"
+                                 CaretBrush="{StaticResource SapphireAccentBrush}"
+                                 FontSize="14"
+                                 VerticalContentAlignment="Center"
+                                 KeyDown="QuickCommandInput_KeyDown" />
+                    </Border>
+                    <Button Grid.Column="1"
+                            Style="{StaticResource PillActionButtonStyle}"
+                            Content="Сказать текстом"
+                            Padding="14,8"
+                            Click="SendQuickCommandBtn_Click" />
+                </Grid>
+
+                <!-- Живые карточки сессий ИИ и важной почты -->
+                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+                    <StackPanel>
+                        <DockPanel Margin="2,2,2,8">
+                            <TextBlock Text="Решения и активные сессии ИИ"
+                                       Foreground="{StaticResource GoldExecutiveBrush}"
+                                       FontSize="14"
+                                       FontWeight="SemiBold" />
+                            <TextBlock x:Name="SessionsCountText"
+                                       Text="0"
+                                       Foreground="{StaticResource MutedTextBrush}"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       HorizontalAlignment="Right" />
+                        </DockPanel>
+                        <StackPanel x:Name="SessionsCardsHost" />
+
+                        <DockPanel Margin="2,14,2,8">
+                            <TextBlock Text="Важная почта"
+                                       Foreground="{StaticResource GoldExecutiveBrush}"
+                                       FontSize="14"
+                                       FontWeight="SemiBold" />
+                            <TextBlock x:Name="MailsCountText"
+                                       Text="0"
+                                       Foreground="{StaticResource MutedTextBrush}"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       HorizontalAlignment="Right" />
+                        </DockPanel>
+                        <StackPanel x:Name="MailsCardsHost" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,53 @@
+<Application x:Class="AlfaJarvis.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <SolidColorBrush x:Key="ObsidianSurfaceBrush" Color="#F2080D1A" />
+        <SolidColorBrush x:Key="CardSurfaceBrush" Color="#CC0F172A" />
+        <SolidColorBrush x:Key="CardHoverBrush" Color="#E616223B" />
+        <SolidColorBrush x:Key="GlassBorderBrush" Color="#3D38BDF8" />
+        <SolidColorBrush x:Key="SubtleBorderBrush" Color="#2694A3B8" />
+        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#F8FAFC" />
+        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#CBD5E1" />
+        <SolidColorBrush x:Key="MutedTextBrush" Color="#94A3B8" />
+        <SolidColorBrush x:Key="SapphireAccentBrush" Color="#38BDF8" />
+        <SolidColorBrush x:Key="SapphireDeepBrush" Color="#0284C7" />
+        <SolidColorBrush x:Key="EmeraldLiveBrush" Color="#10B981" />
+        <SolidColorBrush x:Key="GoldExecutiveBrush" Color="#D4B982" />
+
+        <Style x:Key="PillActionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#241E293B" />
+            <Setter Property="Foreground" Value="#F1F5F9" />
+            <Setter Property="BorderBrush" Value="#3894A3B8" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#4D0284C7" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#8038BDF8" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#730284C7" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Application.Resources>
+</Application>
